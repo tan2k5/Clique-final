@@ -7,12 +7,11 @@ import { useRouter } from "next/navigation";
 export default function AdminDashboard() {
   const [adminData, setAdminData] = useState(null);
   const [pendingAlumni, setPendingAlumni] = useState([]);
-  const [stats, setStats] = useState({ members: 0, events: 0 });
+  const [stats, setStats] = useState({ members: 0, events: 0, clubs: 0 });
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   const fetchData = async () => {
-    // 1. Get current auth user
     const { data: { user }, error: authError } = await supabase.auth.getUser();
 
     if (authError || !user) {
@@ -20,7 +19,6 @@ export default function AdminDashboard() {
       return;
     }
 
-    // 2. Verify Admin Role in admin_users table
     const { data: adminRecord, error: dbError } = await supabase
       .from("admin_users")
       .select("email, role")
@@ -28,13 +26,12 @@ export default function AdminDashboard() {
       .single();
 
     if (dbError || !adminRecord) {
-      console.error("Unauthorized access attempt.");
       router.push("/"); 
       return;
     }
     setAdminData(adminRecord);
 
-    // 3. Fetch Pending Alumni (role is alumni AND approved is false)
+    // Fetch Pending Alumni
     const { data: alumniRequests } = await supabase
       .from("profiles")
       .select("*")
@@ -42,18 +39,15 @@ export default function AdminDashboard() {
       .eq("approved", false);
     setPendingAlumni(alumniRequests || []);
 
-    // 4. Fetch Dynamic Stats (Real counts from your tables)
-    const { count: memberCount } = await supabase
-      .from("profiles")
-      .select("*", { count: 'exact', head: true });
-    
-    const { count: eventCount } = await supabase
-      .from("events") // Assuming you have an 'events' table
-      .select("*", { count: 'exact', head: true });
+    // Fetch Dynamic Stats including Clubs count
+    const { count: memberCount } = await supabase.from("profiles").select("*", { count: 'exact', head: true });
+    const { count: eventCount } = await supabase.from("events").select("*", { count: 'exact', head: true });
+    const { count: clubCount } = await supabase.from("clubs").select("*", { count: 'exact', head: true });
 
     setStats({
       members: memberCount || 0,
-      events: eventCount || 0
+      events: eventCount || 0,
+      clubs: clubCount || 0
     });
 
     setLoading(false);
@@ -64,24 +58,15 @@ export default function AdminDashboard() {
   }, [router]);
 
   const handleApprove = async (id) => {
-  // 1. Optimistically update the UI so it disappears immediately
-  setPendingAlumni(prev => prev.filter(alumni => alumni.id !== id));
-
-  // 2. Update the Database
-  const { error } = await supabase
-    .from("profiles")
-    .update({ approved: true })
-    .eq("id", id);
-
-  if (error) {
-    console.error("Approval Error:", error);
-    alert("❌ Error: " + error.message);
-    fetchData(); // Refresh to bring the user back if it failed
-  } else {
-    // 3. Refresh stats to show one less pending
-    fetchData(); 
-  }
-};
+    setPendingAlumni(prev => prev.filter(alumni => alumni.id !== id));
+    const { error } = await supabase.from("profiles").update({ approved: true }).eq("id", id);
+    if (error) {
+      alert("❌ Error: " + error.message);
+      fetchData();
+    } else {
+      fetchData(); 
+    }
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -113,12 +98,9 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-6">
           <div className="text-right hidden sm:block">
             <p className="text-[10px] uppercase font-black text-[#38D1B4] tracking-[0.2em]">Authorized Admin</p>
-            <p className="text-sm font-bold text-slate-700">{adminData.email}</p>
+            <p className="text-sm font-bold text-slate-700">{adminData?.email}</p>
           </div>
-          <button 
-            onClick={handleLogout} 
-            className="bg-rose-50 text-rose-600 px-6 py-2.5 rounded-xl font-black text-[10px] tracking-widest hover:bg-rose-600 hover:text-white transition-all shadow-sm active:scale-95"
-          >
+          <button onClick={handleLogout} className="bg-rose-50 text-rose-600 px-6 py-2.5 rounded-xl font-black text-[10px] tracking-widest hover:bg-rose-600 hover:text-white transition-all shadow-sm active:scale-95">
             LOGOUT
           </button>
         </div>
@@ -129,16 +111,43 @@ export default function AdminDashboard() {
           <div className="inline-block px-4 py-1.5 bg-[#FFEA80] text-[#008080] rounded-full text-[10px] font-black uppercase tracking-widest mb-4 shadow-sm border border-[#FFCB80]/30">
             Control Center v1.2
           </div>
-          <h2 className="text-6xl font-black text-slate-900 tracking-tight italic">Welcome, <span className="text-[#008080] not-italic">Staff</span>.</h2>
-          <p className="text-slate-500 font-bold mt-2 uppercase tracking-widest text-[10px]">Manage the heart of APSIT's club community</p>
+          <h2 className="text-6xl font-black text-slate-900 tracking-tight italic">Command <span className="text-[#008080] not-italic">Center</span>.</h2>
+          <p className="text-slate-500 font-bold mt-2 uppercase tracking-widest text-[10px]">One Admin. Complete Authority.</p>
         </header>
 
-        {/* Dynamic Stats Section */}
+        {/* 1. MAIN FEATURE PANELS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+          {/* Create New Club Panel */}
+          <div 
+            onClick={() => router.push("/admin-club-new")}
+            className="bg-white p-10 rounded-[3.5rem] border-b-[12px] border-[#38D1B4] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all flex items-center gap-8 group"
+          >
+            <div className="w-20 h-20 bg-[#F0FDFD] rounded-[2rem] flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">✨</div>
+            <div>
+              <h3 className="text-2xl font-black italic uppercase text-slate-900">Launch Club</h3>
+              <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">Add Name, Aims & Details</p>
+            </div>
+          </div>
+
+          {/* Manage Registry Panel */}
+          <div 
+            onClick={() => router.push("/admin-club-manage")}
+            className="bg-white p-10 rounded-[3.5rem] border-b-[12px] border-[#008080] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all flex items-center gap-8 group"
+          >
+            <div className="w-20 h-20 bg-slate-50 rounded-[2rem] flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">📂</div>
+            <div>
+              <h3 className="text-2xl font-black italic uppercase text-slate-900">Manage Registry</h3>
+              <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">Overview of {stats.clubs} Active Clubs</p>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. DYNAMIC STATS SECTION */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           {[
             { label: "Total Members", val: stats.members, color: "bg-[#CCFFFF]" },
             { label: "Pending Alumni", val: pendingAlumni.length, color: "bg-[#FFEA80]" },
-            { label: "Live Events", val: stats.events, color: "bg-[#FFCB80]" }
+            { label: "Active Clubs", val: stats.clubs, color: "bg-[#FFCB80]" }
           ].map((stat, i) => (
             <div key={i} className="p-8 rounded-[3rem] shadow-xl border border-white flex flex-col justify-between h-52 bg-white relative overflow-hidden group hover:-translate-y-2 transition-all duration-500">
               <div className={`absolute top-0 right-0 w-32 h-32 ${stat.color} opacity-20 rounded-bl-full group-hover:scale-110 transition-transform`}></div>
@@ -150,7 +159,7 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* ALUMNI APPROVAL SECTION */}
+        {/* 3. ALUMNI APPROVAL SECTION */}
         <section className="bg-white p-10 rounded-[3.5rem] shadow-2xl shadow-slate-200/60 border border-slate-50 mb-12">
           <div className="flex justify-between items-center mb-10">
             <h3 className="text-lg font-black text-slate-800 uppercase tracking-widest flex items-center gap-3">
@@ -173,7 +182,7 @@ export default function AdminDashboard() {
                   <div>
                     <p className="font-black text-slate-900 text-xl italic tracking-tight">{request.full_name}</p>
                     <div className="flex gap-3 mt-1">
-                      <span className="text-[10px] font-black text-[#008080] uppercase bg-[#CCFFFF] px-2 py-0.5 rounded-md">Batch {request.department}</span>
+                      <span className="text-[10px] font-black text-[#008080] uppercase bg-[#CCFFFF] px-2 py-0.5 rounded-md">Dept: {request.department}</span>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{request.email}</span>
                     </div>
                   </div>
@@ -189,17 +198,17 @@ export default function AdminDashboard() {
           )}
         </section>
 
-        {/* Management Suite */}
+        {/* 4. OTHER TOOLS */}
         <section className="bg-white p-10 rounded-[3.5rem] shadow-2xl shadow-slate-200/60 border border-slate-50">
           <h3 className="text-lg font-black mb-8 text-slate-800 uppercase tracking-widest flex items-center gap-3">
             <span className="w-3 h-3 bg-[#38D1B4] rounded-full"></span>
-            Management Tools
+            Broadcast & Analytics
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
             {[
-              { icon: "➕", label: "Create Event", color: "bg-[#008080] text-white hover:bg-[#38D1B4]" },
-              { icon: "👥", label: "Member List", color: "bg-white border-2 border-slate-100 text-slate-700 hover:border-[#CCFFFF] hover:bg-[#F0FDFD]" },
-              { icon: "📑", label: "Audit Logs", color: "bg-white border-2 border-slate-100 text-slate-700 hover:border-[#FFEA80] hover:bg-[#FFFDF0]" }
+              { icon: "📢", label: "Announcement", color: "bg-[#008080] text-white hover:bg-[#38D1B4]" },
+              { icon: "📅", label: "Global Events", color: "bg-white border-2 border-slate-100 text-slate-700 hover:border-[#CCFFFF] hover:bg-[#F0FDFD]" },
+              { icon: "📊", label: "Stats Report", color: "bg-white border-2 border-slate-100 text-slate-700 hover:border-[#FFEA80] hover:bg-[#FFFDF0]" }
             ].map((tool, i) => (
               <button key={i} className={`${tool.color} p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] shadow-sm transition-all flex flex-col items-center gap-4 active:scale-95`}>
                 <span className="text-4xl filter drop-shadow-sm">{tool.icon}</span>

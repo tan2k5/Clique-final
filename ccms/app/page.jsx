@@ -25,7 +25,7 @@ export default function LandingPage() {
     { 
       title: "Alumni Network", 
       desc: "Connect with graduates, find mentors, and explore opportunities.", 
-      link: "/alumni-register", 
+      link: "/alumni-login", 
       icon: "🤝",
       // Using Sunset (#FFCB80) and Teal (#008080)
       accent: "bg-[#FFCB80] text-[#008080]",

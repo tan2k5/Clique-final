@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 export default function AlumniHome() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [clubAchievements, setClubAchievements] = useState([]); // NEW STATE
   const router = useRouter();
 
   useEffect(() => {
     const checkSecurity = async () => {
-      // 1. Get current authenticated user
       const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
 
       if (authError || !authUser) {
@@ -18,14 +18,12 @@ export default function AlumniHome() {
         return;
       }
 
-      // 2. Fetch profile and verify role + approval
       const { data: profile, error: dbError } = await supabase
         .from("profiles")
         .select("*")
         .eq("id", authUser.id)
         .single();
 
-      // SECURITY GATE: Redirect if not an approved alumni
       if (dbError || !profile || profile.role !== "alumni" || !profile.approved) {
         console.warn("Unauthorized access attempt to Alumni Home.");
         await supabase.auth.signOut();
@@ -40,7 +38,18 @@ export default function AlumniHome() {
     checkSecurity();
   }, [router]);
 
-  // Loading State (Prevents layout shift/flash of content)
+  // NEW FETCH: Get Club Achievements for Alumni to see
+  useEffect(() => {
+    const fetchClubs = async () => {
+      const { data } = await supabase
+        .from("clubs")
+        .select("name, achievement, department")
+        .not("achievement", "is", null); 
+      if (data) setClubAchievements(data);
+    };
+    fetchClubs();
+  }, []);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FFFBF5] flex items-center justify-center">
@@ -80,7 +89,7 @@ export default function AlumniHome() {
             
             <h2 className="text-7xl font-black tracking-tighter mb-4 italic leading-none">
                 Welcome Home,<br/> 
-                <span className="text-[#008080] not-italic">{user.full_name.split(' ')[0]}.</span>
+                <span className="text-[#008080] not-italic">{user.full_name?.split(' ')[0] || "Alumni"}.</span>
             </h2>
             
             <p className="text-slate-400 font-bold text-[11px] uppercase tracking-widest mb-8">
@@ -88,7 +97,7 @@ export default function AlumniHome() {
             </p>
 
             <p className="text-slate-500 font-medium max-w-md leading-relaxed text-sm">
-              Your credentials have been authenticated. You now have full executive access to the APSIT Club Management System.
+                Your credentials have been authenticated. You now have full executive access to the APSIT Club Management System.
             </p>
             
             <div className="mt-12 flex flex-wrap gap-4">
@@ -101,7 +110,6 @@ export default function AlumniHome() {
             </div>
           </div>
 
-          {/* 90s Aesthetic Watermark */}
           <div className="absolute top-[-10%] right-[-5%] text-[24rem] font-black text-slate-50/80 leading-none select-none z-0 italic pointer-events-none">
             90s
           </div>
@@ -118,6 +126,36 @@ export default function AlumniHome() {
                 <p className="text-2xl font-black italic text-slate-900">04 New Invites</p>
             </div>
         </div>
+
+        {/* NEW: CLUB HALL OF FAME SECTION */}
+        <section className="mt-16 mb-20">
+          <h3 className="text-xs font-black uppercase tracking-[0.4em] text-slate-400 mb-8 border-l-4 border-[#FFCB80] pl-4">
+            Latest Club <span className="text-[#008080]">Achievements</span>
+          </h3>
+
+          <div className="space-y-4">
+            {clubAchievements.length > 0 ? (
+              clubAchievements.map((item, index) => (
+                <div key={index} className="bg-white p-8 rounded-[2rem] border border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-lg transition-all">
+                  <div>
+                    <span className="text-[9px] font-black text-[#008080] uppercase tracking-widest">{item.department}</span>
+                    <h4 className="text-xl font-black italic uppercase text-slate-900">{item.name}</h4>
+                  </div>
+                  <div className="bg-[#FFFBF5] px-6 py-4 rounded-2xl border-l-4 border-[#FFCB80] flex-1 md:max-w-md">
+                    <p className="text-slate-500 text-xs font-bold italic leading-relaxed">
+                      "{item.achievement}"
+                    </p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-slate-300 font-black uppercase text-[10px] tracking-widest text-center py-10 bg-white rounded-[2rem] border-2 border-dashed border-slate-100">
+                Awaiting new registry updates...
+              </p>
+            )}
+          </div>
+        </section>
+
       </div>
     </div>
   );
