@@ -1,13 +1,17 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
+import { 
+  Newspaper, PlusCircle, LayoutDashboard, 
+  ChevronRight, Megaphone, Zap, Radio 
+} from "lucide-react"; // Added for better visual cues
 
 export default function AdminDashboard() {
   const [adminData, setAdminData] = useState(null);
   const [pendingAlumni, setPendingAlumni] = useState([]);
-  const [stats, setStats] = useState({ members: 0, events: 0, clubs: 0 });
+  // Added 'news' to stats
+  const [stats, setStats] = useState({ members: 0, events: 0, clubs: 0, news: 0 });
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -31,7 +35,6 @@ export default function AdminDashboard() {
     }
     setAdminData(adminRecord);
 
-    // Fetch Pending Alumni
     const { data: alumniRequests } = await supabase
       .from("profiles")
       .select("*")
@@ -39,15 +42,17 @@ export default function AdminDashboard() {
       .eq("approved", false);
     setPendingAlumni(alumniRequests || []);
 
-    // Fetch Dynamic Stats including Clubs count
+    // Fetch Dynamic Stats
     const { count: memberCount } = await supabase.from("profiles").select("*", { count: 'exact', head: true });
     const { count: eventCount } = await supabase.from("events").select("*", { count: 'exact', head: true });
     const { count: clubCount } = await supabase.from("clubs").select("*", { count: 'exact', head: true });
+    const { count: newsCount } = await supabase.from("news").select("*", { count: 'exact', head: true }); // New Count
 
     setStats({
       members: memberCount || 0,
       events: eventCount || 0,
-      clubs: clubCount || 0
+      clubs: clubCount || 0,
+      news: newsCount || 0
     });
 
     setLoading(false);
@@ -57,6 +62,7 @@ export default function AdminDashboard() {
     fetchData();
   }, [router]);
 
+  // ... handleApprove and handleLogout stay the same ...
   const handleApprove = async (id) => {
     setPendingAlumni(prev => prev.filter(alumni => alumni.id !== id));
     const { error } = await supabase.from("profiles").update({ approved: true }).eq("id", id);
@@ -86,7 +92,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[#F0FDFD] font-sans pb-20 selection:bg-[#38D1B4] selection:text-white">
-      {/* Navbar */}
+      {/* Navbar - Kept your original logic */}
       <nav className="bg-white/80 backdrop-blur-md sticky top-0 z-50 px-8 py-4 flex justify-between items-center border-b border-[#CCFFFF] shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-[#008080] rounded-xl flex items-center justify-center text-white shadow-lg shadow-[#008080]/20 text-xl">🛡️</div>
@@ -115,51 +121,58 @@ export default function AdminDashboard() {
           <p className="text-slate-500 font-bold mt-2 uppercase tracking-widest text-[10px]">One Admin. Complete Authority.</p>
         </header>
 
-        {/* 1. MAIN FEATURE PANELS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          {/* Create New Club Panel */}
+        {/* --- 1. UPDATED FEATURE PANELS (3 COLUMNS) --- */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          {/* Create New Club */}
           <div 
             onClick={() => router.push("/admin-club-new")}
-            className="bg-white p-10 rounded-[3.5rem] border-b-[12px] border-[#38D1B4] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all flex items-center gap-8 group"
+            className="bg-white p-8 rounded-[3rem] border-b-[10px] border-[#38D1B4] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all group"
           >
-            <div className="w-20 h-20 bg-[#F0FDFD] rounded-[2rem] flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">✨</div>
-            <div>
-              <h3 className="text-2xl font-black italic uppercase text-slate-900">Launch Club</h3>
-              <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">Add Name, Aims & Details</p>
-            </div>
+            <div className="w-16 h-16 bg-[#F0FDFD] rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:rotate-12 transition-transform">✨</div>
+            <h3 className="text-xl font-black italic uppercase text-slate-900 leading-none">Launch <br/> Club</h3>
+            <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-3">Initial Setup</p>
           </div>
 
-          {/* Manage Registry Panel */}
+          {/* Manage Registry */}
           <div 
             onClick={() => router.push("/admin-club-manage")}
-            className="bg-white p-10 rounded-[3.5rem] border-b-[12px] border-[#008080] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all flex items-center gap-8 group"
+            className="bg-white p-8 rounded-[3rem] border-b-[10px] border-[#008080] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all group"
           >
-            <div className="w-20 h-20 bg-slate-50 rounded-[2rem] flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">📂</div>
-            <div>
-              <h3 className="text-2xl font-black italic uppercase text-slate-900">Manage Registry</h3>
-              <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">Overview of {stats.clubs} Active Clubs</p>
-            </div>
+            <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:-rotate-12 transition-transform">📂</div>
+            <h3 className="text-xl font-black italic uppercase text-slate-900 leading-none">Manage <br/> Registry</h3>
+            <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-3">{stats.clubs} Active Units</p>
+          </div>
+
+          {/* --- NEW: NEWSFEED MODERATION --- */}
+          <div 
+            onClick={() => router.push("/news-new")}
+            className="bg-white p-8 rounded-[3rem] border-b-[10px] border-[#FFCB80] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all group"
+          >
+            <div className="w-16 h-16 bg-[#FFFDF0] rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">🗞️</div>
+            <h3 className="text-xl font-black italic uppercase text-slate-900 leading-none">Global <br/> Newsfeed</h3>
+            <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-3">Broadcast Intelligence</p>
           </div>
         </div>
 
-        {/* 2. DYNAMIC STATS SECTION */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+        {/* --- 2. DYNAMIC STATS (Including News) --- */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
           {[
-            { label: "Total Members", val: stats.members, color: "bg-[#CCFFFF]" },
-            { label: "Pending Alumni", val: pendingAlumni.length, color: "bg-[#FFEA80]" },
-            { label: "Active Clubs", val: stats.clubs, color: "bg-[#FFCB80]" }
+            { label: "Members", val: stats.members, color: "bg-[#CCFFFF]" },
+            { label: "Pending", val: pendingAlumni.length, color: "bg-[#FFEA80]" },
+            { label: "Clubs", val: stats.clubs, color: "bg-[#FFCB80]" },
+            { label: "News", val: stats.news, color: "bg-[#38D1B4]" }, // Added Stat
           ].map((stat, i) => (
-            <div key={i} className="p-8 rounded-[3rem] shadow-xl border border-white flex flex-col justify-between h-52 bg-white relative overflow-hidden group hover:-translate-y-2 transition-all duration-500">
-              <div className={`absolute top-0 right-0 w-32 h-32 ${stat.color} opacity-20 rounded-bl-full group-hover:scale-110 transition-transform`}></div>
-              <h3 className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em] z-10">{stat.label}</h3>
-              <p className="text-7xl font-black tracking-tighter z-10 text-slate-800 tabular-nums">
+            <div key={i} className="p-6 rounded-[2.5rem] shadow-xl border border-white flex flex-col justify-between h-44 bg-white relative overflow-hidden group hover:-translate-y-1 transition-all">
+              <div className={`absolute top-0 right-0 w-24 h-24 ${stat.color} opacity-20 rounded-bl-full`}></div>
+              <h3 className="text-slate-400 text-[8px] font-black uppercase tracking-[0.2em] z-10">{stat.label}</h3>
+              <p className="text-5xl font-black tracking-tighter z-10 text-slate-800 tabular-nums">
                 {stat.val < 10 ? `0${stat.val}` : stat.val}
               </p>
             </div>
           ))}
         </div>
 
-        {/* 3. ALUMNI APPROVAL SECTION */}
+        {/* 3. ALUMNI APPROVAL SECTION - Unchanged */}
         <section className="bg-white p-10 rounded-[3.5rem] shadow-2xl shadow-slate-200/60 border border-slate-50 mb-12">
           <div className="flex justify-between items-center mb-10">
             <h3 className="text-lg font-black text-slate-800 uppercase tracking-widest flex items-center gap-3">
@@ -198,23 +211,36 @@ export default function AdminDashboard() {
           )}
         </section>
 
-        {/* 4. OTHER TOOLS */}
+        {/* 4. BROADCAST & NEWS TOOLS */}
         <section className="bg-white p-10 rounded-[3.5rem] shadow-2xl shadow-slate-200/60 border border-slate-50">
           <h3 className="text-lg font-black mb-8 text-slate-800 uppercase tracking-widest flex items-center gap-3">
             <span className="w-3 h-3 bg-[#38D1B4] rounded-full"></span>
             Broadcast & Analytics
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
-            {[
-              { icon: "📢", label: "Announcement", color: "bg-[#008080] text-white hover:bg-[#38D1B4]" },
-              { icon: "📅", label: "Global Events", color: "bg-white border-2 border-slate-100 text-slate-700 hover:border-[#CCFFFF] hover:bg-[#F0FDFD]" },
-              { icon: "📊", label: "Stats Report", color: "bg-white border-2 border-slate-100 text-slate-700 hover:border-[#FFEA80] hover:bg-[#FFFDF0]" }
-            ].map((tool, i) => (
-              <button key={i} className={`${tool.color} p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] shadow-sm transition-all flex flex-col items-center gap-4 active:scale-95`}>
-                <span className="text-4xl filter drop-shadow-sm">{tool.icon}</span>
-                {tool.label}
-              </button>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+            {/* Direct News Post Button */}
+            <button 
+              onClick={() => router.push("/news-new")}
+              className="bg-[#008080] text-white p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] shadow-sm transition-all flex flex-col items-center gap-4 active:scale-95 hover:bg-[#38D1B4]"
+            >
+              <span className="text-4xl">🗞️</span>
+              Post News
+            </button>
+            
+            <button className="bg-white border-2 border-slate-100 text-slate-700 p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] hover:border-[#CCFFFF] hover:bg-[#F0FDFD] transition-all flex flex-col items-center gap-4 active:scale-95">
+              <span className="text-4xl">📢</span>
+              Global Alert
+            </button>
+
+            <button className="bg-white border-2 border-slate-100 text-slate-700 p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] hover:border-[#CCFFFF] hover:bg-[#F0FDFD] transition-all flex flex-col items-center gap-4 active:scale-95">
+              <span className="text-4xl">📅</span>
+              Events
+            </button>
+
+            <button className="bg-white border-2 border-slate-100 text-slate-700 p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] hover:border-[#FFEA80] hover:bg-[#FFFDF0] transition-all flex flex-col items-center gap-4 active:scale-95">
+              <span className="text-4xl">📊</span>
+              Analytics
+            </button>
           </div>
         </section>
       </main>

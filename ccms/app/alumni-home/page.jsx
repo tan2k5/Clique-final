@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
+import { User, LogOut, LayoutGrid, Send, Clock } from "lucide-react";
 
 export default function AlumniHome() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [clubAchievements, setClubAchievements] = useState([]); // NEW STATE
+  const [clubAchievements, setClubAchievements] = useState([]);
   const router = useRouter();
 
   useEffect(() => {
@@ -38,7 +39,6 @@ export default function AlumniHome() {
     checkSecurity();
   }, [router]);
 
-  // NEW FETCH: Get Club Achievements for Alumni to see
   useEffect(() => {
     const fetchClubs = async () => {
       const { data } = await supabase
@@ -64,6 +64,7 @@ export default function AlumniHome() {
   return (
     <div className="min-h-screen bg-[#FFFBF5] text-slate-900 font-sans p-8 selection:bg-[#FFCB80] selection:text-slate-900">
       <div className="max-w-4xl mx-auto">
+        
         {/* Header */}
         <header className="flex justify-between items-center mb-16">
           <div className="flex items-center gap-3">
@@ -72,12 +73,23 @@ export default function AlumniHome() {
               APSIT <span className="text-[#FFCB80] not-italic">ALUMNI</span>
             </h1>
           </div>
-          <button 
-            onClick={() => supabase.auth.signOut().then(() => router.push("/alumni-login"))}
-            className="text-[10px] font-black uppercase tracking-widest bg-slate-900 text-white px-8 py-3 rounded-full hover:bg-[#008080] transition-all shadow-xl active:scale-95"
-          >
-            Logout
-          </button>
+          
+          <div className="flex items-center gap-4">
+            {/* VIEW PROFILE BUTTON */}
+            <button 
+              onClick={() => router.push("/alumni-profile")}
+              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest bg-white border-2 border-slate-900 px-6 py-3 rounded-full hover:bg-slate-900 hover:text-white transition-all shadow-md"
+            >
+              <User size={14} /> Profile
+            </button>
+
+            <button 
+              onClick={() => supabase.auth.signOut().then(() => router.push("/alumni-login"))}
+              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest bg-rose-500 text-white px-6 py-3 rounded-full hover:bg-rose-600 transition-all shadow-md"
+            >
+              <LogOut size={14} /> Logout
+            </button>
+          </div>
         </header>
 
         {/* Main Card */}
@@ -97,15 +109,32 @@ export default function AlumniHome() {
             </p>
 
             <p className="text-slate-500 font-medium max-w-md leading-relaxed text-sm">
-                Your credentials have been authenticated. You now have full executive access to the APSIT Club Management System.
+                Access your executive tools to oversee club achievements, post career opportunities, or manage pending requests.
             </p>
             
             <div className="mt-12 flex flex-wrap gap-4">
-              <button className="bg-[#FFCB80] text-slate-900 px-10 py-5 rounded-2xl font-black uppercase text-xs shadow-lg shadow-[#FFCB80]/20 hover:-translate-y-1 transition-all active:scale-95">
-                Explore Clubs
+              {/* Explore Clubs */}
+              <button 
+                onClick={() => router.push('/explore-clubs')}
+                className="flex items-center gap-3 bg-[#FFCB80] text-slate-900 px-8 py-5 rounded-2xl font-black uppercase text-xs shadow-lg shadow-[#FFCB80]/20 hover:-translate-y-1 transition-all active:scale-95"
+              >
+                <LayoutGrid size={18} /> Explore Clubs
               </button>
-              <button className="bg-white border-2 border-slate-100 text-slate-400 px-10 py-5 rounded-2xl font-black uppercase text-xs hover:border-[#008080] hover:text-[#008080] transition-all active:scale-95">
-                View Events
+
+              {/* Post Opportunity */}
+              <button 
+                onClick={() => router.push('/opportunity-dashboard')}
+                className="flex items-center gap-3 bg-slate-900 text-white px-8 py-5 rounded-2xl font-black uppercase text-xs shadow-lg hover:-translate-y-1 transition-all active:scale-95"
+              >
+                <Send size={18} /> Post Opportunity
+              </button>
+
+              {/* Pending Requests */}
+              <button 
+                onClick={() => router.push('/alumni-request')}
+                className="flex items-center gap-3 bg-white border-2 border-slate-100 text-slate-400 px-8 py-5 rounded-2xl font-black uppercase text-xs hover:border-[#008080] hover:text-[#008080] transition-all active:scale-95"
+              >
+                <Clock size={18} /> Pending Requests
               </button>
             </div>
           </div>
@@ -127,7 +156,7 @@ export default function AlumniHome() {
             </div>
         </div>
 
-        {/* NEW: CLUB HALL OF FAME SECTION */}
+        {/* CLUB HALL OF FAME SECTION */}
         <section className="mt-16 mb-20">
           <h3 className="text-xs font-black uppercase tracking-[0.4em] text-slate-400 mb-8 border-l-4 border-[#FFCB80] pl-4">
             Latest Club <span className="text-[#008080]">Achievements</span>
@@ -155,7 +184,6 @@ export default function AlumniHome() {
             )}
           </div>
         </section>
-
       </div>
     </div>
   );
