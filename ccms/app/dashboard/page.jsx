@@ -72,10 +72,10 @@ export default function StudentDashboard() {
           {[
             { label: 'Overview', icon: LayoutDashboard, active: true, path: '#' },
             { label: 'Newsfeed', icon: Newspaper, path: '/news-dashboard' },
-            { label: 'Elite Ranking', icon: BarChart3, path: '/leaderboard' }, // --- NEW LEADERBOARD LINK ---
-            { label: 'Communities', icon: Users, path: '/explore-clubs' },
-            { label: 'Referrals', icon: Briefcase, path: '/student-opportunity' },
-            { label: 'Events Hub', icon: Calendar, path: '/explore-events' }
+            { label: 'Leaderboard', icon: BarChart3, path: '/leaderboard' }, // --- NEW LEADERBOARD LINK ---
+            { label: 'Explore Clubs', icon: Users, path: '/explore-clubs' },
+            { label: 'Opportunity', icon: Briefcase, path: '/student-opportunity' },
+            { label: 'Explore Events', icon: Calendar, path: '/explore-events' }
           ].map((item) => (
             <button 
               key={item.label}
@@ -102,10 +102,10 @@ export default function StudentDashboard() {
           <div>
             <div className="flex items-center gap-2 mb-3">
                <span className="w-8 h-[2px] bg-yellow-400"></span>
-               <p className="text-[10px] font-black uppercase text-[#38D1B4] tracking-[0.5em]">Clique Network 2026</p>
+               <p className="text-[10px] font-black uppercase text-[#38D1B4] tracking-[0.5em]">Clique Network </p>
             </div>
             <h2 className="text-6xl font-black uppercase tracking-tighter text-[#020617] italic leading-none">
-              Welcome Back<span className="text-yellow-400">.</span>
+              Welcome <span className="text-yellow-400">.</span>
             </h2>
           </div>
           

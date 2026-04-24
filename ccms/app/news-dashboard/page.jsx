@@ -48,7 +48,7 @@ export default function NewsDashboard() {
           <ChevronLeft size={18} /> Exit Terminal
         </button>
         <div className="text-right">
-          <p className="text-[10px] font-black uppercase tracking-widest text-[#38D1B4]">APSIT_INTEL_v2</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-[#38D1B4]">APSIT_INTEL</p>
         </div>
       </nav>
 
@@ -63,7 +63,7 @@ export default function NewsDashboard() {
              <span className="text-[11px] font-black uppercase tracking-[0.5em] text-[#008080]">Live Broadcast Feed</span>
           </div>
           <h1 className="text-8xl md:text-9xl font-black uppercase italic tracking-tighter leading-none text-slate-900">
-            Global <span className="text-[#008080] not-italic">News</span>.
+            APSIT <span className="text-[#008080] not-italic">News</span>.
           </h1>
         </header>
 
@@ -162,7 +162,7 @@ export default function NewsDashboard() {
       )}
 
       <footer className="py-24 text-center">
-        <p className="text-[10px] font-black uppercase tracking-[1em] text-[#008080]/30 italic">APSIT Intelligence Network</p>
+        <p className="text-[10px] font-black uppercase tracking-[1em] text-[#008080]/30 italic">APSIT News Network</p>
       </footer>
     </div>
   );

@@ -76,12 +76,6 @@ export default function ManageClubs() {
               {club.purpose}
             </p>
 
-            
-
-<p className="text-slate-600 text-sm line-clamp-2 mb-8 font-medium">
-  {club.purpose}
-</p>
-
 {/* PASTE THE UPDATED LINE HERE */}
 <button 
   onClick={() => router.push(`/admin-club-view?id=${club.id}`)}

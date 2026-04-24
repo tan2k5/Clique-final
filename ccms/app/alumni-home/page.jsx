@@ -70,7 +70,7 @@ export default function AlumniHome() {
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white text-xs shadow-lg">🎓</div>
             <h1 className="text-3xl font-black italic tracking-tighter uppercase">
-              APSIT <span className="text-[#FFCB80] not-italic">ALUMNI</span>
+              CLIQUE <span className="text-[#FFCB80] not-italic">ALUMNI</span>
             </h1>
           </div>
           
@@ -150,10 +150,7 @@ export default function AlumniHome() {
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Network Status</p>
                 <p className="text-2xl font-black italic text-[#FFCB80]">Active Member</p>
             </div>
-            <div className="bg-[#CCFFFF] p-8 rounded-[2.5rem] border border-white">
-                <p className="text-[10px] font-black uppercase tracking-widest text-[#008080] mb-2">Campus Events</p>
-                <p className="text-2xl font-black italic text-slate-900">04 New Invites</p>
-            </div>
+           
         </div>
 
         {/* CLUB HALL OF FAME SECTION */}

@@ -84,7 +84,7 @@ export default function ExploreEvents() {
       <main className="max-w-7xl mx-auto px-6 mt-12">
         <div className="mb-16 border-l-4 border-[#38D1B4] pl-6 py-2">
             <h1 className="text-5xl font-black uppercase italic tracking-tighter leading-none">
-                Discovery<span className="text-[#38D1B4]"> Engine</span>
+                Discover<span className="text-[#38D1B4]"> Events </span>
             </h1>
             <p className="text-[10px] font-black uppercase text-[#64748B] mt-3 tracking-[0.3em]">
               Showing {filteredEvents.length} Active Opportunities

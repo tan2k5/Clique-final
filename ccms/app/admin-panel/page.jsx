@@ -63,16 +63,27 @@ export default function AdminDashboard() {
   }, [router]);
 
   // ... handleApprove and handleLogout stay the same ...
-  const handleApprove = async (id) => {
-    setPendingAlumni(prev => prev.filter(alumni => alumni.id !== id));
-    const { error } = await supabase.from("profiles").update({ approved: true }).eq("id", id);
-    if (error) {
-      alert("❌ Error: " + error.message);
-      fetchData();
-    } else {
-      fetchData(); 
-    }
-  };
+  // ... inside AdminDashboard component
+const handleApprove = async (id) => {
+  // Optimistic UI update
+  setPendingAlumni(prev => prev.filter(alumni => alumni.id !== id));
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ 
+      approved: true,
+      status: 'approved' // Updating both based on your schema
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("❌ Error: " + error.message);
+    fetchData(); // Refresh to restore the item if DB update failed
+  } else {
+    // Refresh stats to show one less pending
+    fetchData(); 
+  }
+};
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -97,7 +108,7 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-[#008080] rounded-xl flex items-center justify-center text-white shadow-lg shadow-[#008080]/20 text-xl">🛡️</div>
           <h1 className="text-xl font-black tracking-tighter text-slate-900 uppercase italic">
-            APSIT <span className="text-[#008080] not-italic">CCMS</span>
+            Clique <span className="text-[#008080] not-italic">ADMIN</span>
           </h1>
         </div>
         
@@ -115,7 +126,7 @@ export default function AdminDashboard() {
       <main className="p-8 max-w-6xl mx-auto mt-8">
         <header className="mb-12">
           <div className="inline-block px-4 py-1.5 bg-[#FFEA80] text-[#008080] rounded-full text-[10px] font-black uppercase tracking-widest mb-4 shadow-sm border border-[#FFCB80]/30">
-            Control Center v1.2
+            Control Center
           </div>
           <h2 className="text-6xl font-black text-slate-900 tracking-tight italic">Command <span className="text-[#008080] not-italic">Center</span>.</h2>
           <p className="text-slate-500 font-bold mt-2 uppercase tracking-widest text-[10px]">One Admin. Complete Authority.</p>
@@ -149,8 +160,8 @@ export default function AdminDashboard() {
             className="bg-white p-8 rounded-[3rem] border-b-[10px] border-[#FFCB80] shadow-2xl cursor-pointer hover:-translate-y-2 transition-all group"
           >
             <div className="w-16 h-16 bg-[#FFFDF0] rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">🗞️</div>
-            <h3 className="text-xl font-black italic uppercase text-slate-900 leading-none">Global <br/> Newsfeed</h3>
-            <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-3">Broadcast Intelligence</p>
+            <h3 className="text-xl font-black italic uppercase text-slate-900 leading-none">APSIT <br/> Newsfeed</h3>
+            <p className="text-slate-400 text-[9px] font-black uppercase tracking-widest mt-3">College Newsfeed</p>
           </div>
         </div>
 
@@ -173,76 +184,69 @@ export default function AdminDashboard() {
         </div>
 
         {/* 3. ALUMNI APPROVAL SECTION - Unchanged */}
-        <section className="bg-white p-10 rounded-[3.5rem] shadow-2xl shadow-slate-200/60 border border-slate-50 mb-12">
-          <div className="flex justify-between items-center mb-10">
-            <h3 className="text-lg font-black text-slate-800 uppercase tracking-widest flex items-center gap-3">
-              <span className="w-3 h-3 bg-[#FFCB80] rounded-full animate-pulse"></span>
-              Pending Verifications
-            </h3>
-            <span className="bg-slate-50 text-slate-400 text-[10px] px-4 py-1 rounded-full font-bold uppercase tracking-widest">
-              Queue: {pendingAlumni.length}
-            </span>
-          </div>
-          
-          {pendingAlumni.length === 0 ? (
-            <div className="py-12 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
-              <p className="text-slate-400 font-bold uppercase tracking-widest text-xs italic">All clear! No pending requests.</p>
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              {pendingAlumni.map((request) => (
-                <div key={request.id} className="group flex items-center justify-between p-7 bg-[#F0FDFD] rounded-[2.5rem] border border-[#CCFFFF] hover:border-[#38D1B4] transition-all hover:bg-white hover:shadow-xl hover:shadow-[#008080]/5">
-                  <div>
-                    <p className="font-black text-slate-900 text-xl italic tracking-tight">{request.full_name}</p>
-                    <div className="flex gap-3 mt-1">
-                      <span className="text-[10px] font-black text-[#008080] uppercase bg-[#CCFFFF] px-2 py-0.5 rounded-md">Dept: {request.department}</span>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{request.email}</span>
-                    </div>
-                  </div>
-                  <button 
-                    onClick={() => handleApprove(request.id)}
-                    className="bg-[#008080] text-white px-8 py-4 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-[#008080]/20 hover:bg-[#38D1B4] hover:-translate-y-1 transition-all active:scale-95"
-                  >
-                    Approve Entry
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* 4. BROADCAST & NEWS TOOLS */}
-        <section className="bg-white p-10 rounded-[3.5rem] shadow-2xl shadow-slate-200/60 border border-slate-50">
-          <h3 className="text-lg font-black mb-8 text-slate-800 uppercase tracking-widest flex items-center gap-3">
-            <span className="w-3 h-3 bg-[#38D1B4] rounded-full"></span>
-            Broadcast & Analytics
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-            {/* Direct News Post Button */}
-            <button 
-              onClick={() => router.push("/news-new")}
-              className="bg-[#008080] text-white p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] shadow-sm transition-all flex flex-col items-center gap-4 active:scale-95 hover:bg-[#38D1B4]"
-            >
-              <span className="text-4xl">🗞️</span>
-              Post News
-            </button>
+        {/* 3. ALUMNI APPROVAL SECTION - UPDATED WITH ALL FIELDS */}
+<section className="bg-white p-10 rounded-[3.5rem] shadow-2xl shadow-slate-200/60 border border-slate-50 mb-12">
+  <div className="flex justify-between items-center mb-10">
+    <h3 className="text-lg font-black text-slate-800 uppercase tracking-widest flex items-center gap-3">
+      <span className="w-3 h-3 bg-[#FFCB80] rounded-full animate-pulse"></span>
+      Pending Verifications
+    </h3>
+    <span className="bg-slate-50 text-slate-400 text-[10px] px-4 py-1 rounded-full font-bold uppercase tracking-widest">
+      Queue: {pendingAlumni.length}
+    </span>
+  </div>
+  
+  {pendingAlumni.length === 0 ? (
+    <div className="py-12 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
+      <p className="text-slate-400 font-bold uppercase tracking-widest text-xs italic">All clear! No pending requests.</p>
+    </div>
+  ) : (
+    <div className="grid gap-4">
+      {pendingAlumni.map((request) => (
+        <div key={request.id} className="group flex flex-col md:flex-row items-start md:items-center justify-between p-7 bg-[#F0FDFD] rounded-[2.5rem] border border-[#CCFFFF] hover:border-[#38D1B4] transition-all hover:bg-white hover:shadow-xl hover:shadow-[#008080]/5">
+          <div className="flex-1">
+            {/* Full Name */}
+            <p className="font-black text-slate-900 text-xl italic tracking-tight mb-1">
+              {request.full_name}
+            </p>
             
-            <button className="bg-white border-2 border-slate-100 text-slate-700 p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] hover:border-[#CCFFFF] hover:bg-[#F0FDFD] transition-all flex flex-col items-center gap-4 active:scale-95">
-              <span className="text-4xl">📢</span>
-              Global Alert
-            </button>
+            {/* Details Row */}
+            <div className="flex flex-wrap gap-y-2 gap-x-4 items-center">
+              {/* Email */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email:</span>
+                <span className="text-[11px] font-bold text-slate-600">{request.email}</span>
+              </div>
 
-            <button className="bg-white border-2 border-slate-100 text-slate-700 p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] hover:border-[#CCFFFF] hover:bg-[#F0FDFD] transition-all flex flex-col items-center gap-4 active:scale-95">
-              <span className="text-4xl">📅</span>
-              Events
-            </button>
+              {/* Department */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Dept:</span>
+                <span className="text-[10px] font-black text-[#008080] uppercase bg-[#CCFFFF] px-2 py-0.5 rounded-md">
+                  {request.department}
+                </span>
+              </div>
 
-            <button className="bg-white border-2 border-slate-100 text-slate-700 p-8 rounded-[2.5rem] font-black uppercase tracking-widest text-[11px] hover:border-[#FFEA80] hover:bg-[#FFFDF0] transition-all flex flex-col items-center gap-4 active:scale-95">
-              <span className="text-4xl">📊</span>
-              Analytics
-            </button>
+              {/* Grad Year */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Class:</span>
+                <span className="text-[10px] font-black text-[#38D1B4] uppercase bg-white border border-[#38D1B4]/30 px-2 py-0.5 rounded-md">
+                  {request.graduation_year || "N/A"}
+                </span>
+              </div>
+            </div>
           </div>
-        </section>
+
+          <button 
+            onClick={() => handleApprove(request.id)}
+            className="mt-6 md:mt-0 bg-[#008080] text-white px-8 py-4 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-[#008080]/20 hover:bg-[#38D1B4] hover:-translate-y-1 transition-all active:scale-95"
+          >
+            Approve Entry
+          </button>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
       </main>
     </div>
   );
